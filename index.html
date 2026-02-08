@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dadhich Admission Consultancy - Final Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --maroon: #630330; --gold: #d4af37; --cream: #fffdf5; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        header { background: linear-gradient(to right, #4a0224, var(--maroon)); padding: 20px 15px; text-align: center; border-bottom: 4px solid var(--gold); position: sticky; top: 0; z-index: 1000; }
+        .logo { font-family: 'Cinzel', serif; color: var(--gold); font-size: 18px; text-transform: uppercase; }
+        .search-container { padding: 15px; background: var(--cream); position: sticky; top: 65px; z-index: 999; border-bottom: 1px solid var(--gold); }
+        #courseSearch { width: 100%; padding: 12px 15px; border: 2px solid var(--maroon); border-radius: 50px; outline: none; }
+        .mewar-section { padding: 10px 15px 30px 15px; background: white; }
+        .dept-block { margin-bottom: 25px; }
+        .dept-title { font-family: 'Cinzel', serif; color: var(--maroon); margin: 15px 0 10px; font-size: 14px; border-left: 5px solid var(--gold); padding-left: 12px; text-transform: uppercase; }
+        .course-card { background: var(--maroon); color: var(--gold); margin-bottom: 8px; padding: 14px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12px; border: 1px solid rgba(212,175,55,0.2); }
+        .modal { display: none; position: fixed; z-index: 2000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.8); backdrop-filter:blur(5px); overflow-y:auto; }
+        .modal-content { background:white; margin:10% auto; padding:25px; border-radius:20px; width:90%; max-width:400px; border-top:8px solid var(--gold); position:relative; }
+        .close-btn { position:absolute; right:15px; top:10px; font-size:28px; color:var(--maroon); cursor:pointer; }
+        .fee-container { display: flex; gap: 10px; margin-top: 15px; }
+        .fee-box { flex: 1; background:#fdf8e4; padding:10px; border-radius:10px; border: 1.2px solid var(--gold); text-align:center; }
+        .fee-label { font-size: 8px; color: #666; text-transform: uppercase; font-weight: 700; }
+        .fee-value { font-size: 13px; color: #b00020; font-weight: 700; display: block; }
+        .doc-list { background: #f9f9f9; padding: 12px; border-radius: 10px; margin-top: 15px; border-left: 4px solid var(--maroon); }
+        .doc-item { font-size: 11px; color: #444; margin-bottom: 4px; display: flex; align-items: center; }
+        .doc-item i { color: var(--gold); margin-right: 8px; font-size: 10px; }
+        #successPopup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 20px; text-align: center; z-index: 3000; box-shadow: 0 0 50px rgba(0,0,0,0.5); border: 2px solid var(--gold); width: 85%; max-width: 320px; }
+        input, select { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 15px; }
+        footer { background: #2c0116; color: white; padding: 40px 20px; text-align: center; border-top: 4px solid var(--gold); }
+    </style>
+</head>
+<body>
+
+<header><div class="logo">Dadhich Consultancy</div></header>
+
+<div class="search-container">
+    <input type="text" id="courseSearch" placeholder="Search Diploma, Bachelor, Master, Certificate..." onkeyup="filterCourses()">
+</div>
+
+<section class="mewar-section" id="courseList"></section>
+
+<section style="padding: 30px 15px; background: var(--cream);">
+    <div style="background: white; padding: 25px; border-radius: 20px; border-top: 5px solid var(--maroon); box-shadow: 0 10px 30px rgba(0,0,0,0.1);">
+        <h2 style="text-align:center; color:var(--maroon); font-family:'Cinzel'; margin-bottom:20px; font-size:18px;">Admission Inquiry 2026</h2>
+        <form id="admissionForm">
+            <input type="text" name="name" placeholder="Full Name" required>
+            <input type="email" name="email" placeholder="Email Address" required>
+            <input type="tel" name="phone" placeholder="WhatsApp Number" required>
+            <input type="hidden" name="department_name" id="deptName">
+            <input type="hidden" name="course_name" id="courseName">
+            <select id="deptSelect" required onchange="updateCourses()"><option value="">-- Choose Department --</option></select>
+            <select id="courseSelect" required disabled onchange="setCourseName()"><option value="">-- Select Course --</option></select>
+            <button type="submit" id="submitBtn" style="width:100%; background:var(--maroon); color:var(--gold); padding:15px; border:none; border-radius:50px; font-weight:700;">SUBMIT INQUIRY</button>
+        </form>
+    </div>
+</section>
+
+<footer>
+    <div style="font-family:'Cinzel', serif; color:var(--gold); font-size:22px; font-weight:700; margin-bottom:5px;">Dadhich Admission Consultancy</div>
+    <div style="font-size:13px; color:#ccc; letter-spacing:1px; margin-bottom:20px;">YOUR PATH TO A BRIGHTER FUTURE</div>
+    <div style="margin-bottom:20px; font-size:14px; line-height:1.8;">
+        <p><i class="fas fa-phone-alt" style="color:var(--gold);"></i> +91 9782959124</p>
+        <p><i class="fas fa-map-marker-alt" style="color:var(--gold);"></i> Om Tower, Bhilwara, Rajasthan</p>
+    </div>
+    <div style="border-top:1px solid rgba(212,175,55,0.3); padding-top:15px; font-size:12px; color:var(--gold); font-family:'Cinzel';">TRUSTED SINCE 2023</div>
+</footer>
+
+<div id="infoModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="hideInfo()">&times;</span>
+        <h2 id="mTitle" style="color:var(--maroon); font-size:18px; margin-bottom:10px; border-bottom:2px solid var(--gold);"></h2>
+        <p style="font-size:12px;"><strong>Duration:</strong> <span id="mDur"></span> | <strong>Eligibility:</strong> <span id="mElig"></span></p>
+        <div class="fee-container">
+            <div class="fee-box"><span class="fee-label">Without Hostel</span><span id="mFeeEx" class="fee-value"></span><span style="font-size:8px; color:#666;">(Per Year)</span></div>
+            <div class="fee-box"><span class="fee-label">With Hostel</span><span id="mFeeIn" class="fee-value"></span><span style="font-size:8px; color:#666;">(Per Year)</span></div>
+        </div>
+        <div class="doc-list">
+            <p style="font-weight:700; font-size:11px; color:var(--maroon); margin-bottom:8px;">REQUIRED DOCUMENTS:</p>
+            <div class="doc-item"><i class="fas fa-file-alt"></i> 10th & 12th Marksheet</div>
+            <div class="doc-item"><i class="fas fa-id-card"></i> Aadhar Card Copy</div>
+            <div class="doc-item"><i class="fas fa-image"></i> 2 Passport Size Photos</div>
+            <div class="doc-item"><i class="fas fa-exchange-alt"></i> TC & Migration Certificate</div>
+        </div>
+    </div>
+</div>
+
+<div id="successPopup">
+    <i class="fas fa-check-circle" style="font-size:50px; color:#2ecc71;"></i>
+    <h3 style="color:var(--maroon); margin-top:10px;">Submitted!</h3>
+    <button onclick="closeSuccess()" style="margin-top:15px; background:var(--maroon); color:var(--gold); border:none; padding:8px 20px; border-radius:50px;">OK</button>
+</div>
+
+<script>
+    // FULL DATA COMPRESSED (1-16 Departments)
+    const data = [
+        { d: "1. Engineering", c: [{n:"Diploma", t:"3Y", e:"10th", f1:"₹35k", f2:"₹1.05L"}, {n:"B.Tech", t:"4Y", e:"12th PCM", f1:"₹55k", f2:"₹1.25L"}, {n:"M.Tech", t:"2Y", e:"B.Tech", f1:"₹40k", f2:"₹1.1L"}]},
+        { d: "2. Management", c: [{n:"BBA", t:"3Y", e:"12th", f1:"₹30k", f2:"₹1L"}, {n:"MBA", t:"2Y", e:"Grad", f1:"₹50k", f2:"₹1.2L"}, {n:"B.Com", t:"3Y", e:"12th", f1:"₹25k", f2:"₹95k"}]},
+        { d: "3. Pharmacy", c: [{n:"D.Pharma", t:"2Y", e:"12th Sci", f1:"₹1.2L", f2:"₹1.9L"}, {n:"B.Pharma", t:"4Y", e:"12th Sci", f1:"₹75k", f2:"₹1.45L"}, {n:"M.Pharma", t:"2Y", e:"B.Pharma", f1:"₹80k", f2:"₹1.5L"}]},
+        { d: "4. Agriculture", c: [{n:"B.Sc Agri", t:"4Y", e:"12th Ag", f1:"₹70k", f2:"₹1.4L"}, {n:"M.Sc Agri", t:"2Y", e:"B.Sc Agri", f1:"₹50k", f2:"₹1.2L"}]},
+        { d: "5. Legal Studies", c: [{n:"LL.B", t:"3Y", e:"Grad", f1:"₹45k", f2:"₹1.15L"}, {n:"B.A. LL.B", t:"5Y", e:"12th", f1:"₹40k", f2:"₹1.1L"}]},
+        { d: "6. Education", c: [{n:"Integrated B.Ed", t:"4Y", e:"12th", f1:"₹40k", f2:"₹1.1L"}, {n:"Certificate Education", t:"6M", e:"12th", f1:"₹15k", f2:"₹85k"}]},
+        { d: "7. Nursing", c: [{n:"GNM", t:"3Y", e:"12th", f1:"₹70k", f2:"₹1.4L"}, {n:"B.Sc Nursing", t:"4Y", e:"12th PCB", f1:"₹1L", f2:"₹1.7L"}]},
+        { d: "8. Physiotherapy", c: [{n:"BPT", t:"4.5Y", e:"12th PCB", f1:"₹55k", f2:"₹1.25L"}, {n:"MPT", t:"2Y", e:"BPT", f1:"₹60k", f2:"₹1.3L"}]},
+        { d: "9. IT & CS", c: [{n:"BCA", t:"3Y", e:"12th", f1:"₹35k", f2:"₹1.05L"}, {n:"MCA", t:"2Y", e:"BCA", f1:"₹30k", f2:"₹1L"}]},
+        { d: "10. Humanities", c: [{n:"BA", t:"3Y", e:"12th", f1:"₹15k", f2:"₹85k"}, {n:"MA", t:"2Y", e:"Grad", f1:"₹20k", f2:"₹90k"}]},
+        { d: "11. Media", c: [{n:"BJMC", t:"3Y", e:"12th", f1:"₹30k", f2:"₹1L"}, {n:"MJMC", t:"2Y", e:"Grad", f1:"₹35k", f2:"₹1.05L"}]},
+        { d: "12. Fine Arts", c: [{n:"BVA", t:"4Y", e:"12th", f1:"₹20k", f2:"₹90k"}, {n:"MVA", t:"2Y", e:"Grad", f1:"₹25k", f2:"₹95k"}]},
+        { d: "13. Yoga", c: [{n:"BNYS", t:"5.5Y", e:"12th PCB", f1:"₹60k", f2:"₹1.3L"}, {n:"MA Yoga", t:"2Y", e:"Grad", f1:"₹20k", f2:"₹90k"}, {n:"Certificate Yoga", t:"6M", e:"10th", f1:"₹15k", f2:"₹85k"}]},
+        { d: "14. Astrology", c: [{n:"BA Astro", t:"3Y", e:"12th", f1:"₹20k", f2:"₹90k"}, {n:"MA Astro", t:"2Y", e:"Grad", f1:"₹25k", f2:"₹95k"}]},
+        { d: "15. Science", c: [{n:"B.Sc", t:"3Y", e:"12th Sci", f1:"₹20k", f2:"₹90k"}, {n:"M.Sc", t:"2Y", e:"B.Sc", f1:"₹25k", f2:"₹95k"}]},
+        { d: "16. Vocational", c: [{n:"B.Voc", t:"3Y", e:"12th", f1:"₹25k", f2:"₹95k"}, {n:"Diploma Vocational", t:"1Y", e:"10th", f1:"₹20k", f2:"₹90k"}]}
+    ];
+
+    const list = document.getElementById('courseList');
+    const dSelect = document.getElementById('deptSelect');
+
+    data.forEach((dept, i) => {
+        let h = `<div class="dept-block"><div class="dept-title">${dept.d}</div>`;
+        dept.c.forEach(c => {
+            h += `<div class="course-card" onclick="showInfo('${c.n}','${c.t}','${c.e}','${c.f1}','${c.f2}')"><span>${c.n}</span><i class="fas fa-plus"></i></div>`;
+        });
+        h += `</div>`; list.innerHTML += h;
+        let opt = document.createElement('option'); opt.value = i; opt.text = dept.d; dSelect.add(opt);
+    });
+
+    function showInfo(n, t, e, f1, f2) {
+        document.getElementById('mTitle').innerText = n;
+        document.getElementById('mDur').innerText = t;
+        document.getElementById('mElig').innerText = e;
+        document.getElementById('mFeeEx').innerText = f1;
+        document.getElementById('mFeeIn').innerText = f2;
+        document.getElementById('infoModal').style.display = "block";
+    }
+    function hideInfo() { document.getElementById('infoModal').style.display = "none"; }
+
+    function filterCourses() {
+        let input = document.getElementById('courseSearch').value.toLowerCase();
+        let blocks = document.getElementsByClassName('dept-block');
+        for (let b of blocks) { b.style.display = b.innerText.toLowerCase().includes(input) ? "" : "none"; }
+    }
+
+    function updateCourses() {
+        const val = dSelect.value;
+        const cSelect = document.getElementById('courseSelect');
+        cSelect.innerHTML = '<option value="">-- Select Course --</option>';
+        if(val !== "") {
+            cSelect.disabled = false;
+            document.getElementById('deptName').value = data[val].d;
+            data[val].c.forEach(i => {
+                let opt = document.createElement('option'); opt.value = i.n; opt.text = i.n; cSelect.add(opt);
+            });
+        }
+    }
+    
+    function setCourseName() { document.getElementById('courseName').value = document.getElementById('courseSelect').value; }
+
+    document.getElementById('admissionForm').addEventListener('submit', e => {
+        e.preventDefault();
+        document.getElementById('submitBtn').innerText = "Sending...";
+        fetch('https://script.google.com/macros/s/AKfycbxEhulBRms4yrr_zrUXm4eW5kOYQAbsWYpP7ccausmnKz1V9DcASgCyfGjqz73E9GIi/exec', { 
+            method: 'POST', body: new FormData(e.target)
+        }).then(() => {
+            document.getElementById('successPopup').style.display = "block";
+            document.getElementById('submitBtn').innerText = "SUBMIT INQUIRY";
+            e.target.reset();
+        });
+    });
+    function closeSuccess() { document.getElementById('successPopup').style.display = "none"; }
+</script>
+</body>
+</html>
